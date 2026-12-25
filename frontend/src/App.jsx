@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { LayoutDashboard, MessageCircle, Moon, Sun, Truck } from "lucide-react";
+import { LayoutDashboard, LogOut, MessageCircle, Moon, Sun, Truck } from "lucide-react";
+import LoginGate from "./components/LoginGate";
 import CustomerSimulator from "./pages/CustomerSimulator";
 import OpsConsole from "./pages/OpsConsole";
 
@@ -7,13 +8,28 @@ export default function App() {
   const [tab, setTab] = useState("ops");
   const [dark, setDark] = useState(() => {
     const saved = localStorage.getItem("dellivery-theme");
-    return saved ? saved === "dark" : true; // Default to dark theme
+    return saved ? saved === "dark" : true;
+  });
+  const [session, setSession] = useState(() => {
+    const token = localStorage.getItem("dellivery-ops-token");
+    const email = localStorage.getItem("dellivery-ops-email");
+    return token ? { token, email: email || "ops@dellivery.in" } : null;
   });
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
     localStorage.setItem("dellivery-theme", dark ? "dark" : "light");
   }, [dark]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("dellivery-ops-token");
+    localStorage.removeItem("dellivery-ops-email");
+    setSession(null);
+  };
+
+  if (!session) {
+    return <LoginGate onAuthenticated={(res) => setSession(res)} />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
@@ -61,6 +77,14 @@ export default function App() {
             title={dark ? "Switch to light theme" : "Switch to dark theme"}
           >
             {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+          <button
+            onClick={handleLogout}
+            aria-label="Sign out"
+            className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+            title={`Signed in as ${session.email}`}
+          >
+            <LogOut className="w-3.5 h-3.5" /> Logout
           </button>
         </div>
       </header>

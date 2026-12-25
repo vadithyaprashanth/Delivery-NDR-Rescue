@@ -13,6 +13,11 @@ async function request(path, options = {}) {
 }
 
 export const api = {
+  login: (email, password) =>
+    request("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
   getMetrics: () => request("/api/metrics"),
   listShipments: (params = {}) => {
     const qs = new URLSearchParams(
