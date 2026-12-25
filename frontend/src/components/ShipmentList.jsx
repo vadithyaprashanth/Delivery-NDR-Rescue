@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Flame, Search } from "lucide-react";
 
 const STATUS_BADGES = {
   pending: "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300",
@@ -8,6 +8,12 @@ const STATUS_BADGES = {
   rto_confirmed: "bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300",
   opted_out: "bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300",
   human_takeover: "bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300",
+};
+
+const RISK_STYLES = {
+  high: "bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30",
+  medium: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+  low: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
 };
 
 export default function ShipmentList({
@@ -68,6 +74,18 @@ export default function ShipmentList({
             <option value="ta">Tamil</option>
           </select>
         </div>
+        <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span>Sort priority:</span>
+          <select
+            value={filters.sort || "risk"}
+            onChange={(e) => onFilterChange({ ...filters, sort: e.target.value })}
+            className="text-[11px] border border-slate-200 dark:border-slate-700 rounded px-1.5 py-0.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+          >
+            <option value="risk">RTO Risk Score</option>
+            <option value="cod">Highest COD ₹</option>
+            <option value="recent">Most Recent</option>
+          </select>
+        </div>
       </div>
 
       <div className="divide-y divide-slate-100 dark:divide-slate-800 overflow-y-auto flex-1">
@@ -78,6 +96,7 @@ export default function ShipmentList({
         )}
         {shipments.map((s) => {
           const active = s.awb === selectedAwb;
+          const risk = s.rto_risk;
           return (
             <button
               key={s.awb}
@@ -102,8 +121,20 @@ export default function ShipmentList({
                 <span>{s.failure_reason.replace("_", " ")} · ₹{s.cod_amount}</span>
                 <span className="uppercase font-medium">{s.detected_language}</span>
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5 truncate">
-                {s.brand_name || s.brand_id} {s.pincode ? `· ${s.pincode}` : ""}
+              <div className="flex items-center justify-between gap-1 mt-1.5">
+                <span className="text-[11px] text-slate-400 truncate">
+                  {s.brand_name || s.brand_id} {s.pincode ? `· ${s.pincode}` : ""}
+                </span>
+                {risk && (
+                  <span
+                    title={risk.reasons?.join(" • ")}
+                    className={`shrink-0 inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
+                      RISK_STYLES[risk.level] || RISK_STYLES.low
+                    }`}
+                  >
+                    <Flame className="w-2.5 h-2.5" /> {risk.score}
+                  </span>
+                )}
               </div>
             </button>
           );

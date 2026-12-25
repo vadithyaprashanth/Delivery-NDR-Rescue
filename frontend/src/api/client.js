@@ -19,6 +19,7 @@ export const api = {
       body: JSON.stringify({ email, password }),
     }),
   getMetrics: () => request("/api/metrics"),
+  getAnomalies: () => request("/api/shipments/anomalies"),
   listShipments: (params = {}) => {
     const qs = new URLSearchParams(
       Object.entries(params).filter(([, v]) => v && v !== "all")

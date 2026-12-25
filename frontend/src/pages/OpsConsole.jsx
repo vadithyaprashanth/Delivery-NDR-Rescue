@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bell, Copy, RefreshCw, Send, Settings, Shield, Sparkles, Upload } from "lucide-react";
+import { Bell, Calculator, Copy, RefreshCw, Send, Settings, Shield, Sparkles, Upload } from "lucide-react";
 import { api } from "../api/client";
+import AnomalyBanner from "../components/AnomalyBanner";
 import BrandConfigModal from "../components/BrandConfigModal";
 import BreakdownPanel from "../components/BreakdownPanel";
 import ChatThread from "../components/ChatThread";
 import MetricsBar from "../components/MetricsBar";
+import RoiCalculatorModal from "../components/RoiCalculatorModal";
 import ShipmentList from "../components/ShipmentList";
 import TakeoverToggle from "../components/TakeoverToggle";
 import TimelinePanel from "../components/TimelinePanel";
@@ -27,11 +29,13 @@ const OPS_QUICK_REPLIES = [
 export default function OpsConsole() {
   const [metrics, setMetrics] = useState(null);
   const [shipments, setShipments] = useState([]);
+  const [anomalies, setAnomalies] = useState([]);
   const [filters, setFilters] = useState({
     status: "all",
     reason: "all",
     language: "all",
     search: "",
+    sort: "risk",
   });
   const [selected, setSelected] = useState(null);
   const [detail, setDetail] = useState(null);
@@ -42,13 +46,19 @@ export default function OpsConsole() {
   const [isTyping, setIsTyping] = useState(false);
   const [maskView, setMaskView] = useState(false);
   const [brandModalOpen, setBrandModalOpen] = useState(false);
+  const [roiModalOpen, setRoiModalOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const fileInputRef = useRef(null);
 
   const refreshList = useCallback(async () => {
-    const [m, s] = await Promise.all([api.getMetrics(), api.listShipments(filters)]);
+    const [m, s, a] = await Promise.all([
+      api.getMetrics(),
+      api.listShipments(filters),
+      api.getAnomalies(),
+    ]);
     setMetrics(m);
     setShipments(s.items || []);
+    setAnomalies(a.alerts || []);
   }, [filters]);
 
   const loadShipmentDetail = useCallback(async (shipment) => {
@@ -204,6 +214,13 @@ export default function OpsConsole() {
             <Upload className="w-3.5 h-3.5" /> Import CSV
           </button>
           <button
+            onClick={() => setRoiModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-sky-600 hover:bg-sky-700 text-white rounded-lg"
+            title="Interactive CFO Unit Economics & ROI Simulator"
+          >
+            <Calculator className="w-3.5 h-3.5" /> ROI Calc
+          </button>
+          <button
             onClick={() => setBrandModalOpen(true)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800"
           >
@@ -219,6 +236,13 @@ export default function OpsConsole() {
       </div>
 
       <MetricsBar metrics={metrics} />
+      <AnomalyBanner
+        alerts={anomalies}
+        onSelectAwb={(awb) => {
+          const match = shipments.find((s) => s.awb === awb);
+          if (match) loadShipmentDetail(match);
+        }}
+      />
       <BreakdownPanel metrics={metrics} />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 h-[calc(100vh-270px)] min-h-[520px]">
@@ -363,6 +387,7 @@ export default function OpsConsole() {
       </div>
 
       <BrandConfigModal open={brandModalOpen} onClose={() => setBrandModalOpen(false)} />
+      <RoiCalculatorModal open={roiModalOpen} onClose={() => setRoiModalOpen(false)} />
     </div>
   );
 }

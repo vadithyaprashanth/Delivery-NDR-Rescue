@@ -10,6 +10,7 @@ from pydantic import BaseModel
 from app.config import get_settings
 from app.db.repository import Repository
 from app.services.conversation_service import ConversationService
+from app.services.risk_service import compute_rto_risk, detect_courier_anomalies
 from app.tms.client import ResilientTMSClient, normalize_failure_reason
 from app.tms.schemas import TMSWriteBackPayload
 
@@ -49,7 +50,17 @@ def _public_shipment(row: dict) -> dict:
         "first_contacted_at": row["first_contacted_at"],
         "resolved_at": row["resolved_at"],
         "created_at": row["created_at"],
+        "rto_risk": compute_rto_risk(row),
     }
+
+
+@router.get("/anomalies")
+def get_courier_anomalies():
+    """#3: Detect potential fake NDR attempts, high-COD repeat fails, and pincode refusal spikes."""
+    repo = Repository()
+    rows = repo.list_shipments(limit=500)
+    alerts = detect_courier_anomalies(rows)
+    return {"count": len(alerts), "alerts": alerts}
 
 
 @router.get("")
@@ -58,6 +69,7 @@ def list_shipments(
     reason: Optional[str] = Query(default=None),
     language: Optional[str] = Query(default=None),
     search: Optional[str] = Query(default=None),
+    sort: str = Query(default="risk"),
     limit: int = Query(default=200, ge=1, le=500),
 ):
     repo = Repository()
@@ -68,7 +80,12 @@ def list_shipments(
         search=search,
         limit=limit,
     )
-    return {"items": [_public_shipment(r) for r in rows]}
+    items = [_public_shipment(r) for r in rows]
+    if sort == "risk":
+        items.sort(key=lambda x: x["rto_risk"]["score"], reverse=True)
+    elif sort == "cod":
+        items.sort(key=lambda x: x["cod_amount"], reverse=True)
+    return {"items": items}
 
 
 @router.get("/{awb}/timeline")
