@@ -61,4 +61,15 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ tms_api_key: tmsApiKey }),
     }),
+  importCsv: async (file) => {
+    const content = await file.text();
+    return request("/api/shipments/import-csv", {
+      method: "POST",
+      body: JSON.stringify({ filename: file.name, content }),
+    });
+  },
+  replayWriteback: (awb) =>
+    request(`/api/shipments/${encodeURIComponent(awb)}/replay-writeback`, {
+      method: "POST",
+    }),
 };

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
-import { Bell, Copy, RefreshCw, Send, Settings, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Bell, Copy, RefreshCw, Send, Settings, Shield, Sparkles, Upload } from "lucide-react";
 import { api } from "../api/client";
 import BrandConfigModal from "../components/BrandConfigModal";
+import BreakdownPanel from "../components/BreakdownPanel";
 import ChatThread from "../components/ChatThread";
 import MetricsBar from "../components/MetricsBar";
 import ShipmentList from "../components/ShipmentList";
@@ -37,9 +38,12 @@ export default function OpsConsole() {
   const [timeline, setTimeline] = useState([]);
   const [replyText, setReplyText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [replayBusy, setReplayBusy] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
+  const [maskView, setMaskView] = useState(false);
   const [brandModalOpen, setBrandModalOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const fileInputRef = useRef(null);
 
   const refreshList = useCallback(async () => {
     const [m, s] = await Promise.all([api.getMetrics(), api.listShipments(filters)]);
@@ -144,6 +148,33 @@ export default function OpsConsole() {
     flashNotice(`Copied ${selected.awb}`);
   };
 
+  const handleCsvImport = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const res = await api.importCsv(file);
+      flashNotice(`Imported ${res.imported} NDR shipment(s) from ${res.filename}.`);
+      await refreshList();
+    } catch (err) {
+      flashNotice(err.message || "CSV import failed.");
+    } finally {
+      e.target.value = "";
+    }
+  };
+
+  const handleReplayWriteback = async () => {
+    if (!selected) return;
+    setReplayBusy(true);
+    try {
+      const res = await api.replayWriteback(selected.awb);
+      flashNotice(`Idempotency replay → ${res.status} (key: ${String(res.idempotency_key).slice(0, 12)}…)`);
+      const t = await api.getTimeline(selected.awb);
+      setTimeline(t.events || []);
+    } finally {
+      setReplayBusy(false);
+    }
+  };
+
   const quickChips = detail?.conversation?.human_takeover
     ? OPS_QUICK_REPLIES
     : CUSTOMER_QUICK_REPLIES;
@@ -158,6 +189,20 @@ export default function OpsConsole() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            onChange={handleCsvImport}
+          />
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg"
+            title="Bulk upload NDR CSV (columns: awb, failure_reason, cod_amount, pincode, phone, address)"
+          >
+            <Upload className="w-3.5 h-3.5" /> Import CSV
+          </button>
           <button
             onClick={() => setBrandModalOpen(true)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800"
@@ -174,6 +219,7 @@ export default function OpsConsole() {
       </div>
 
       <MetricsBar metrics={metrics} />
+      <BreakdownPanel metrics={metrics} />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 h-[calc(100vh-270px)] min-h-[520px]">
         {/* Left: NDR Shipment Queue */}
@@ -216,6 +262,17 @@ export default function OpsConsole() {
               {detail?.conversation && (
                 <>
                   <button
+                    onClick={() => setMaskView((v) => !v)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition border ${
+                      maskView
+                        ? "bg-amber-500 text-slate-950 border-amber-400"
+                        : "bg-white/15 text-white border-transparent hover:bg-white/25"
+                    }`}
+                    title="Toggle between Display View and PII-Masked View sent to Gemini"
+                  >
+                    <Shield className="w-3.5 h-3.5" /> {maskView ? "LLM-Safe ON" : "PII View"}
+                  </button>
+                  <button
                     onClick={handleReminder}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/15 hover:bg-white/25"
                     title="Send the single allowed reminder"
@@ -247,7 +304,7 @@ export default function OpsConsole() {
             </div>
           )}
 
-          <ChatThread messages={detail?.messages || []} isTyping={isTyping} />
+          <ChatThread messages={detail?.messages || []} isTyping={isTyping} maskView={maskView} />
 
           {detail?.conversation && (
             <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
@@ -296,7 +353,12 @@ export default function OpsConsole() {
 
         {/* Right: Immutable Event Timeline */}
         <div className="lg:col-span-3 h-full overflow-hidden">
-          <TimelinePanel events={timeline} />
+          <TimelinePanel
+            awb={selected?.awb}
+            events={timeline}
+            onReplayWriteback={selected ? handleReplayWriteback : null}
+            replayBusy={replayBusy}
+          />
         </div>
       </div>
 
