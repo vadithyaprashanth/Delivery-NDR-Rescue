@@ -9,7 +9,70 @@ Multilingual AI agent, resilient TMS client, safety guardrails, RTO risk engine,
 
 ---
 
+## Screenshots & Product Walkthrough
+
+### 1. Ops Console Login Gate
+Secure entry to the Ops Console wired to `POST /api/auth/login` with pre-seeded demo credentials.
+
+![Ops Console Login Gate](./docs/screenshots/01-login-gate.png)
+
+### 2. Ops Console Dashboard (Dark Theme & RTO Risk Queue)
+Shows live KPI cards (`Contacted`, `Resolved`, `Rescued %`, `Avg Time to Resolve`), NDR breakdown charts by failure reason and detected language, top bar actions (**Import CSV**, **ROI Calc**, **Brand Configs**, **Refresh**), and shipments automatically sorted by **RTO Risk Score (`0–100`)**.
+
+![Ops Console Overview](./docs/screenshots/02-ops-console-overview.png)
+
+### 3. Multilingual AI Outreach — Native Tamil Script (`DEL100203`)
+Context-aware opening message sent in native Tamil script for a `refused` order, alongside the **PII View** toggle, single-reminder button, **AI Active (Take over)** switch, quick-reply chips, and the append-only **Immutable Timeline** (`Test Idempotency` + `JSON` export).
+
+![Multilingual Tamil Script Chat](./docs/screenshots/05-tamil-multilingual-chat.png)
+
+### 4. English NDR Thread & Immutable Audit Timeline (`DEL100201`)
+Reason-aware English outreach (`unreachable`), live conversation controls, quick-reply chips for rapid testing, and every event logged immutably on the right.
+
+![English NDR Chat and Timeline](./docs/screenshots/04-english-chat-timeline.png)
+
+### 5. Interactive ROI & Unit Economics Simulator (CFO View)
+Live business-case calculator comparing RTO savings (₹150–₹200 per rescued shipment) against Gemini 2.5 Flash inference cost (~₹0.13 per rescue) — illustrating **₹8.65L/month net savings (₹103.9L/year, ~1,346x ROI)** at 50,000 monthly COD orders.
+
+![ROI & Unit Economics Simulator](./docs/screenshots/03-roi-calculator.png)
+
+---
+
+## Screenshots & Product Walkthrough
+
+### 1. Ops Console Login Gate
+Secure entry to the Ops Console wired to `POST /api/auth/login` with pre-seeded demo credentials.
+
+![Ops Console Login Gate](./docs/screenshots/01-login-gate.png)
+
+### 2. Ops Console Dashboard (Dark Theme & RTO Risk Queue)
+Shows live KPI cards (`Contacted`, `Resolved`, `Rescued %`, `Avg Time to Resolve`), NDR breakdown charts by failure reason and detected language, top bar actions (**Import CSV**, **ROI Calc**, **Brand Configs**, **Refresh**), and shipments automatically sorted by **RTO Risk Score (`0–100`)**.
+
+![Ops Console Overview](./docs/screenshots/02-ops-console-overview.png)
+
+### 3. Multilingual AI Outreach — Native Tamil Script (`DEL100203`)
+Context-aware opening message sent in native Tamil script for a `refused` order, alongside the **PII View** toggle, single-reminder button, **AI Active (Take over)** switch, quick-reply chips, and the append-only **Immutable Timeline** (`Test Idempotency` + `JSON` export).
+
+![Multilingual Tamil Script Chat](./docs/screenshots/05-tamil-multilingual-chat.png)
+
+### 4. English NDR Thread & Immutable Audit Timeline (`DEL100201`)
+Reason-aware English outreach (`unreachable`), live conversation controls, quick-reply chips for rapid testing, and every event logged immutably on the right.
+
+![English NDR Chat and Timeline](./docs/screenshots/04-english-chat-timeline.png)
+
+### 5. Interactive ROI & Unit Economics Simulator (CFO View)
+Live business-case calculator comparing RTO savings (₹150–₹200 per rescued shipment) against Gemini 2.5 Flash inference cost (~₹0.13 per rescue) — illustrating **₹8.65L/month net savings (₹103.9L/year, ~1,346x ROI)** at 50,000 monthly COD orders.
+
+![ROI & Unit Economics Simulator](./docs/screenshots/03-roi-calculator.png)
+
+---
+
 ## How the System Works (Visual Overview)
+
+### 0. Complete Codebase & Module Architecture Map
+Visual map connecting every frontend component (`OpsConsole.jsx`, `ChatThread.jsx`, `LoginGate.jsx`, `TimelinePanel.jsx`), backend router (`shipments.py`, `conversations.py`, `metrics.py`), resilience module (`rate_limiter.py`, `retry.py`, `idempotency.py`), guardrail (`opt_out.py`, `pii.py`, `policy.py`), and Gemini agent engine.
+
+![Module Architecture Map](./docs/screenshots/06-module-architecture-map.jpg)
 
 ### 1. High-Level Architecture
 ```mermaid
