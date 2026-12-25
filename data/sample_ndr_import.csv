@@ -1,0 +1,11 @@
+awb,brand_id,order_id,customer_name,phone,email,address,pincode,cod_amount,failure_reason,attempt_number,language
+DEL200101,aura-skincare,ORD-90101,Meera Krishnan,9845012345,meera@example.com,"Flat 12C, Palm Meadows, Whitefield",560066,2850,unreachable,2,en
+DEL200102,urban-kicks,ORD-90102,Arjun Malhotra,9810098100,arjun@example.com,"House 44, DLF Phase 3, Gurugram",122002,3499,refused,2,hinglish
+DEL200103,aura-skincare,ORD-90103,Kavya Iyer,9840123456,kavya@example.com,"No. 8, Anna Nagar West, Chennai",600040,1299,wrong_address,1,ta
+DEL200104,default,ORD-90104,Suresh Yadav,9990011223,suresh@example.com,"Plot 15, Vaishali Nagar, Jaipur",302021,1799,not_ordered,1,hi
+DEL200105,urban-kicks,ORD-90105,Neha Kapoor,9820098200,neha@example.com,"Flat 3A, Indiranagar 100ft Rd, Bengaluru",560038,2199,refused,1,en
+DEL200106,urban-kicks,ORD-90106,Rohan Desai,9820198201,rohan@example.com,"House 7, Indiranagar 12th Main, Bengaluru",560038,1899,not_ordered,2,hinglish
+DEL200107,aura-skincare,ORD-90107,Divya Menon,9895012345,divya@example.com,"Door 22, Marine Drive, Kochi",682011,949,unreachable,1,en
+DEL200108,default,ORD-90108,Amit Tiwari,9755012345,amit@example.com,"House 9, Remote Hill Post",999999,2599,wrong_address,2,hi
+DEL200109,aura-skincare,ORD-90109,Sneha Reddy,9849012345,sneha@example.com,"Apt 502, Jubilee Hills, Hyderabad",500033,3199,refused,3,en
+DEL200110,urban-kicks,ORD-90110,Karthik Raj,9841098410,karthik@example.com,"No. 14, T Nagar, Chennai",600017,1549,unreachable,1,ta
